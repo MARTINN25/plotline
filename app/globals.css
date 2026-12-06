@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+/* Plotline tokens. Light "paper" by default; the app has a dark theme on [data-theme="dark"]. */
+@theme inline {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-sunk: var(--sunk);
+  --color-ember: #E8572A;
+  --color-ember-soft: var(--ember-soft);
+  --color-done: #2F8F5B;
+  --color-amber: #D9962B;
+  --color-urgent: #E5484D;
+  --color-ember-light: #FFB596;
+  --color-ember-deep: #A4441C;
+  --color-ember-ink: #7A3A1C;
+  --color-ember-50: #FFF1EA;
+  --color-on-ember: #FFFCF9;
+  --color-done-ink: #22744A;
+  --color-done-soft: #EEF6F0;
+  --color-done-50: #F3F9F5;
+  --color-done-light: #7BD4A0;
+  --color-review: #7A5FC0;
+  --color-review-50: #F1EEF9;
+  --color-plum: #5B4B8A;
+  --color-teal: #2D6F8E;
+  --color-sand: #D9C8B8;
+  /* the warm dark panel used on the marketing site, in both themes */
+  --color-night: #23211E;
+  --color-night-ink: #ECEAE6;
+  --color-night-soft: #D8D4CD;
+  --color-night-muted: #A09B93;
+  --color-night-faint: #8D877E;
+  --color-night-dim: #77726B;
+  --color-night-line: #2C2D34;
+  /* theme previews in Settings */
+  --color-swatch-light: #F4F2EC;
+  --color-swatch-dark: #0F1014;
+  --color-swatch-dark-1: #17181D;
+  --color-swatch-dark-2: #23242B;
+
+  --radius-card: 10px;
+  --radius-ctl: 6px;
+
+  --ease-out-soft: cubic-bezier(.23, 1, .32, 1);
+}
+
+:root, [data-theme="light"] {
+  --canvas: #F4F2EC; --paper: #FFFFFF; --ink: #23211E; --muted: #6E6A63; --faint: #9A948A;
+  --line: #E4DED3; --soft: #ECE8DF; --sunk: #FAF8F4; --ember-soft: #FFF1EA;
+  color-scheme: light;
+}
+/* the marketing site: one warm dark ground, off-white type, ember for every action */
+[data-theme="night"] {
+  --canvas: #1A1816; --paper: #24211E; --ink: #F3F0EA; --muted: #A9A299; --faint: #7C756C;
+  --line: #36312C; --soft: #312D29; --sunk: #201D1B; --ember-soft: #3B2216;
+  color-scheme: dark; background: var(--canvas); color: var(--ink);
+}
+html:has([data-theme="night"]) { background: #1A1816; }
+[data-theme="night"] .float { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -12px rgba(0, 0, 0, .6); }
+[data-theme="light"] { color-scheme: light; color: var(--ink); }
+[data-theme="dark"] {
+  --canvas: #0F1014; --paper: #17181D; --ink: #ECEAE6; --muted: #A09B93; --faint: #77726B;
+  --line: #26272E; --soft: #23242B; --sunk: #131418; --ember-soft: #2A1A14;
+  color-scheme: dark;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+body { background: var(--canvas); color: var(--ink); caret-color: var(--color-ember); font-feature-settings: "tnum" 1, "ss01" 1; -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in oklab, var(--color-ember) 20%, transparent); }
+@layer base { :focus-visible { outline: 2px solid var(--color-ember); outline-offset: 2px; } }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* thin, quiet scrollbars inside the app */
+.scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+/* component classes live in a layer, so Tailwind utilities (hidden, md:flex…) can override them */
+@layer components {
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-weight: 600; font-size: 14.5px; white-space: nowrap; transition: transform .16s var(--ease-out-soft), background-color .2s, box-shadow .2s; }
+.btn:active { transform: scale(.97); }
+.btn-dark { background: var(--ink); color: var(--paper); }
+.btn-line { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-ember { background: var(--color-ember); color: var(--color-on-ember); }
+.btn-sm { height: 32px; padding: 0 12px; font-size: 13.5px; }
+.btn-lg { height: 48px; padding: 0 22px; font-size: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-dark:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }
+  .btn-line:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--line) 50%, var(--ink)); }
+  .btn-ember:hover { background: color-mix(in oklab, var(--color-ember) 88%, var(--color-night)); }
+}
+
+.panel { background: var(--paper); border-radius: 10px; box-shadow: 0 0 0 1px var(--line); }
+.float { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -16px rgba(40, 30, 15, .28); }
+[data-theme="dark"] .float { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -12px rgba(0, 0, 0, .6); }
+.kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.field { width: 100%; height: 40px; padding: 0 12px; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 14.5px; transition: box-shadow .2s; }
+.field:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--color-ember), 0 0 0 4px color-mix(in oklab, var(--color-ember) 14%, transparent); }
+.field[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--color-urgent); }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* scroll reveals (CSS only, so ?shot can switch them off before the first paint) */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .62s var(--ease-out-soft), transform .62s var(--ease-out-soft); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+.line-mask { display: block; overflow: hidden; padding-bottom: .06em; }
+.line-mask > span { display: block; }
+.js .line-mask > span { transform: translateY(105%); transition: transform .9s var(--ease-out-soft); transition-delay: var(--d, 0ms); }
+.js .in .line-mask > span, .js .line-mask.in > span { transform: none; }
+[data-shot] .reveal, [data-shot] .line-mask > span { opacity: 1 !important; transform: none !important; transition: none !important; }
+[data-shot] *, [data-shot] *::before, [data-shot] *::after { transition-duration: 0s !important; animation-delay: 0s !important; }
+
+/* Pip, the guide */
+.pip-eyes { transform-box: fill-box; transform-origin: center; animation: pipBlink 4.6s infinite; }
+@keyframes pipBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes pipBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes pipHop { 0% { transform: translateY(0) scale(1); } 30% { transform: translateY(-12px) scale(1.06, .96); } 60% { transform: translateY(0) scale(.96, 1.05); } 100% { transform: translateY(0) scale(1); } }
+@keyframes pipRun { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(5deg); } }
+@keyframes pipDot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* the seat slider on the dark pricing card */
+.seat-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--color-ember) var(--p), rgb(255 255 255 / .12) var(--p)); cursor: pointer; }
+.seat-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--color-on-ember); box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-ember) 35%, transparent), 0 6px 14px rgb(0 0 0 / .4); transition: transform .16s var(--ease-out-soft); }
+.seat-range::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--color-on-ember); box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-ember) 35%, transparent), 0 6px 14px rgb(0 0 0 / .4); }
+.seat-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.seat-range:focus-visible { outline-offset: 6px; }
+
+/* a torn receipt edge */
+.receipt { -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+[data-shot] [class*="animate-"] { animation: none !important; }
+@keyframes drift { from { transform: scale(1.12) translateY(-3%); } to { transform: scale(1.04) translateY(3%); } }
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 1px var(--line); } 50% { box-shadow: 0 0 0 1.5px var(--color-ember), 0 0 0 5px color-mix(in oklab, var(--color-ember) 12%, transparent); } }

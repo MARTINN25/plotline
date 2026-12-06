@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plotline — concept C · Cinematic timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --canvas:#F4F2EC;--paper:#FFFFFF;--ink:#23211E;--muted:#6E6A63;--line:#E4DED3;--soft:#ECE8DF;
+  --ember:#E8572A;--done:#2F8F5B;--amber:#D9962B;--plum:#5B4B8A;
+  --pad:clamp(20px,3vw,44px);--ease:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{font-family:"Instrument Sans",system-ui,sans-serif;background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;font-weight:600;font-size:15px;transition:transform .16s var(--ease),background .2s}
+.btn:active{transform:scale(.97)}
+.btn--dark{background:var(--ink);color:#fff}
+.btn--line{box-shadow:inset 0 0 0 1px #CFC8BB;background:var(--paper)}
+@media (hover:hover) and (pointer:fine){.btn--dark:hover{background:#3a3631}.btn--line:hover{background:#FBFAF7}}
+
+/* nav: one quiet bar on the grid */
+.nav{position:sticky;top:12px;z-index:50;margin:12px var(--pad) 0;height:60px;padding:0 10px 0 18px;display:flex;align-items:center;gap:28px;border-radius:10px;background:rgba(255,255,255,.82);box-shadow:0 0 0 1px var(--line);backdrop-filter:saturate(1.2) blur(10px)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.logo i{display:grid;gap:2px;width:18px}
+.logo i b{display:block;height:4px;border-radius:2px;background:var(--ink)}
+.logo i b:nth-child(2){width:70%;background:var(--ember)}.logo i b:nth-child(3){width:45%}
+.nav ul{display:flex;gap:24px;list-style:none;font-size:15px;color:var(--muted)}
+.nav ul a:hover{color:var(--ink)}
+.nav .sp{flex:1}
+.nav .login{font-size:15px;font-weight:500}
+
+/* hero */
+.hero{position:relative;padding:clamp(56px,8vw,104px) var(--pad) 0;text-align:center}
+.eyebrowless{display:none}
+h1{font-size:clamp(44px,6.4vw,96px);line-height:.98;letter-spacing:-.035em;font-weight:600;max-width:12ch;margin:0 auto}
+h1 .ln{display:block;overflow:hidden}
+h1 .ln span{display:block}
+.js h1 .ln span{transform:translateY(105%)}
+.ready h1 .ln span{transform:none;transition:transform .9s var(--ease)}
+.ready h1 .ln:nth-child(2) span{transition-delay:.08s}
+.lede{max-width:56ch;margin:22px auto 0;font-size:clamp(16px,1.25vw,19px);line-height:1.55;color:var(--muted);text-wrap:pretty}
+.lede b{color:var(--ink);font-weight:600}
+.cta{display:flex;justify-content:center;gap:10px;margin-top:28px}
+.note{margin-top:14px;font-size:13px;color:var(--muted)}
+.fade{opacity:0;transform:translateY(18px)}
+.ready .fade{opacity:1;transform:none;transition:opacity .62s var(--ease),transform .62s var(--ease)}
+.ready .fade.d1{transition-delay:.25s}.ready .fade.d2{transition-delay:.33s}.ready .fade.d3{transition-delay:.45s}
+
+/* the stage: app in the middle, objects floating around it */
+.stage{position:relative;max-width:1180px;margin:clamp(40px,5vw,64px) auto 0;perspective:1400px}
+.app{position:relative;z-index:2;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 40px 80px -30px rgba(60,45,25,.28);overflow:hidden;text-align:left}
+.app-top{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#E2DCD1}
+.crumb b{color:var(--ink);font-weight:600}
+.app-top .sp{flex:1}
+.kbd{padding:3px 7px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px}
+.app-body{display:grid;grid-template-columns:200px 1fr;min-height:420px}
+.side{border-right:1px solid var(--line);padding:14px 10px;font-size:13.5px;display:grid;align-content:start;gap:2px;color:var(--muted)}
+.side span{padding:7px 10px;border-radius:6px;display:flex;justify-content:space-between}
+.side span.on{background:var(--soft);color:var(--ink);font-weight:600}
+.side small{font-size:12px;color:#9a948a}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}
+.col{border-radius:8px;background:#FAF8F4;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:360px}
+.col h4{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:2px 4px}
+.col h4 i{width:8px;height:8px;border-radius:50%}
+.col h4 em{font-style:normal;color:var(--muted);font-weight:500;margin-left:auto}
+.card{padding:11px 12px;border-radius:8px;background:var(--paper);box-shadow:0 0 0 1px var(--line);font-size:13.5px;line-height:1.35;will-change:transform}
+.card .id{font-size:11.5px;color:#9a948a;display:flex;justify-content:space-between}
+.card .t{margin:4px 0 9px;font-weight:500}
+.card .meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.tag{padding:2px 7px;border-radius:5px;background:var(--soft)}
+.av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;margin-left:auto}
+.card.moving{box-shadow:0 0 0 1.5px var(--ember),0 18px 30px -12px rgba(60,45,25,.3)}
+
+/* floating objects */
+.obj{position:absolute;z-index:3;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 24px 40px -18px rgba(60,45,25,.35);will-change:transform;font-size:13px}
+.o-check{left:-64px;top:110px;width:92px;height:92px;display:grid;place-items:center;transform:rotate(-10deg)}
+.o-check svg{width:46px;height:46px}
+.o-cycle{right:-70px;top:60px;width:186px;padding:14px;transform:rotate(7deg)}
+.o-cycle b{display:block;font-size:13px}
+.o-cycle small{color:var(--muted)}
+.o-cycle .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:10px;overflow:hidden}
+.o-cycle .bar i{display:block;height:100%;width:64%;background:var(--ember);border-radius:3px}
+.o-people{left:-40px;bottom:70px;padding:10px 12px;display:flex;align-items:center;gap:10px;transform:rotate(5deg)}
+.o-people .stack{display:flex}.o-people .stack .av{margin-left:-6px;width:28px;height:28px;font-size:11px;box-shadow:0 0 0 2px #fff}
+.o-task{right:-54px;bottom:96px;width:220px;padding:12px;transform:rotate(-6deg)}
+.o-date{left:46%;top:-38px;width:76px;text-align:center;padding:8px 0 10px;transform:rotate(-4deg)}
+.o-date small{display:block;font-size:11px;font-weight:700;color:var(--ember);letter-spacing:.06em}
+.o-date b{font-size:30px;line-height:1}
+
+/* section rhythm */
+section.block{padding:clamp(56px,7vw,112px) var(--pad)}
+.h2{font-size:clamp(32px,3.6vw,52px);line-height:1.04;letter-spacing:-.03em;font-weight:600;max-width:16ch}
+.sub{margin-top:14px;font-size:17px;line-height:1.55;color:var(--muted);max-width:48ch}
+
+/* how it works: three steps, the stack of tasks rearranges as you read */
+.how{display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,4vw,64px);max-width:1280px;margin:0 auto}
+.how-track{height:300vh;height:300svh}
+.how-sticky{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,4vw,64px);align-items:center;max-width:1280px;margin:0 auto}
+.steps{list-style:none;margin-top:36px;display:grid;gap:8px}
+.steps li{padding:18px 18px 18px 20px;border-radius:10px;transition:background .5s var(--ease),box-shadow .5s var(--ease);opacity:.5}
+.steps li.on{opacity:1;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.steps li b{display:flex;gap:12px;align-items:baseline;font-size:20px;letter-spacing:-.01em}
+.steps li b span{font-size:14px;color:var(--ember);font-weight:700}
+.steps li p{margin:6px 0 0 26px;color:var(--muted);line-height:1.5;font-size:15.5px}
+.iso{position:relative;height:min(520px,70svh);perspective:1600px}
+.plane{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(52deg) rotateZ(-38deg) scale(1.15);transition:transform 1s var(--ease)}
+.tile{position:absolute;left:50%;top:50%;width:200px;height:72px;margin:-36px 0 0 -100px;border-radius:9px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 14px 22px -10px rgba(60,45,25,.35);padding:10px 12px;font-size:12.5px;transition:transform 1.1s var(--ease),background .5s;transform-style:preserve-3d}
+.tile .id{font-size:11px;color:#9a948a}.tile .t{font-weight:600;margin-top:2px}
+.tile.done{background:#EEF6F0}
+.tile.done::after{content:"✓";position:absolute;right:10px;top:8px;color:var(--done);font-weight:700}
+.lane{position:absolute;left:50%;top:50%;width:216px;height:300px;margin:-150px 0 0 -108px;border-radius:12px;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px var(--line);opacity:0;transition:opacity .6s var(--ease)}
+.lane small{position:absolute;left:10px;top:-24px;font-size:12px;font-weight:600;color:var(--muted)}
+.s1 .lane,.s2 .lane,.s3 .lane{opacity:1}
+
+/* photo + product */
+.week{max-width:1280px;margin:0 auto}
+.week-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.photo{position:relative;margin-top:clamp(24px,3vw,40px);border-radius:10px;overflow:hidden;aspect-ratio:16/8.2;background:#d8cfbf}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+@supports (animation-timeline:view()){.photo img{animation:drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}@keyframes drift{from{transform:scale(1.12) translateY(-3%)}to{transform:scale(1.04) translateY(3%)}}}
+.report{position:absolute;right:clamp(16px,4vw,56px);top:50%;width:min(360px,80%);transform:translateY(-50%);border-radius:10px;background:var(--paper);box-shadow:0 30px 60px -20px rgba(40,30,15,.45);padding:18px}
+.report h5{font-size:15px;display:flex;justify-content:space-between}
+.report h5 small{font-weight:500;color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.kpis div{padding:10px;border-radius:8px;background:#FAF8F4}
+.kpis b{display:block;font-size:22px;letter-spacing:-.02em}
+.kpis small{font-size:12px;color:var(--muted)}
+.bars{display:flex;align-items:end;gap:6px;height:70px}
+.bars i{flex:1;height:100%;border-radius:4px 4px 0 0;background:var(--soft);transform-origin:bottom;transform:scaleY(.1);transition:transform .9s var(--ease)}
+.bars i.hi{background:var(--ember)}
+.in .bars i{transform:scaleY(var(--h))}
+.ai{margin-top:12px;padding:10px 12px;border-radius:8px;background:#FFF4EE;font-size:13px;line-height:1.45;color:#6b3a22}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .62s var(--ease),transform .62s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.foot-note{text-align:center;color:var(--muted);font-size:13px;padding:40px 0 60px}
+
+@media (max-width:1100px){.o-check,.o-people{left:-20px}.o-cycle,.o-task{right:-20px}}
+@media (max-width:820px){
+  .nav ul,.nav .login{display:none}
+  .app-body{grid-template-columns:1fr}.side{display:none}
+  .board{grid-template-columns:repeat(3,minmax(150px,1fr));overflow-x:auto}
+  .obj{transform:scale(.8)}
+  .o-check{left:-8px;top:-30px}.o-cycle{right:-14px;top:auto;bottom:-30px}.o-people,.o-task,.o-date{display:none}
+  .how-track{height:auto}.how-sticky{position:static;height:auto;grid-template-columns:1fr;padding:56px 0}
+  .iso{height:360px}
+  .report{position:relative;right:auto;top:auto;transform:none;width:auto;margin:-60px 12px 12px}
+  .photo{aspect-ratio:auto;overflow:visible;background:none}.photo img{position:relative;height:260px;border-radius:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.js h1 .ln span{transform:none}.fade,.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#"><i><b></b><b></b><b></b></i>Plotline</a>
+  <ul><li><a href="#how">Product</a></li><li><a href="#">Pricing</a></li><li><a href="#">Changelog</a></li></ul>
+  <span class="sp"></span>
+  <a class="login" href="#">Log in</a>
+  <a class="btn btn--dark" href="#">Start free</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1><span class="ln"><span>Plan less.</span></span><span class="ln"><span>Ship more.</span></span></h1>
+    <p class="lede fade d1">Plotline is a <b>task tracker for product teams</b>. Every issue on one board, two-week cycles to plan the work, and a weekly report that writes itself.</p>
+    <div class="cta fade d2"><a class="btn btn--dark" href="#">Start free</a><a class="btn btn--line" href="#">Open live demo</a></div>
+    <p class="note fade d2">Free for teams up to 10 · No card needed</p>
+
+    <div class="stage fade d3" id="stage">
+      <div class="app">
+        <div class="app-top"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">Web team / <b>Board</b></span><span class="sp"></span><span class="kbd">⌘K</span></div>
+        <div class="app-body">
+          <nav class="side"><span>Inbox <small>3</small></span><span>My issues</span><span class="on">Board</span><span>Cycles</span><span>Insights</span></nav>
+          <div class="board" id="board">
+            <div class="col" data-col="0"><h4><i style="background:#B9B2A6"></i>Todo<em>3</em></h4></div>
+            <div class="col" data-col="1"><h4><i style="background:var(--amber)"></i>In progress<em>2</em></h4></div>
+            <div class="col" data-col="2"><h4><i style="background:var(--done)"></i>Done<em>2</em></h4></div>
+          </div>
+        </div>
+      </div>
+      <div class="obj o-check" data-depth="1.4"><svg viewBox="0 0 48 48" fill="none"><rect x="4" y="4" width="40" height="40" rx="10" fill="#EEF6F0"/><path d="M14 25l7 7 13-15" stroke="#2F8F5B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="obj o-cycle" data-depth="1"><b>Cycle 24</b><small>6 days left · 64% done</small><div class="bar"><i></i></div></div>
+      <div class="obj o-people" data-depth="1.2"><span class="stack"><span class="av" style="background:#B4532A">MA</span><span class="av" style="background:#5B4B8A">JO</span><span class="av" style="background:#2F8F5B">AK</span></span><small style="color:var(--muted)">3 people on it</small></div>
+      <div class="obj o-task" data-depth=".8"><div class="id" style="font-size:11.5px;color:#9a948a">PLT-142 · Urgent</div><div style="font-weight:600;margin:4px 0 8px">Ship onboarding redesign</div><div style="display:flex;gap:6px;font-size:11.5px;color:var(--muted)"><span class="tag">Design</span><span class="tag">Web</span><span style="margin-left:auto">Fri</span></div></div>
+      <div class="obj o-date" data-depth=".6"><small>DEC</small><b>12</b></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-track" id="how">
+    <div class="how-sticky" style="padding:0 var(--pad)">
+      <div>
+        <h2 class="h2">How Plotline works</h2>
+        <p class="sub">Three steps your whole team already understands.</p>
+        <ol class="steps" id="steps">
+          <li class="on"><b><span>1</span>Capture everything</b><p>Bugs, ideas and requests land in one place, each with an owner and a priority.</p></li>
+          <li><b><span>2</span>Plan a two-week cycle</b><p>Pick what matters next and drop it into the cycle. Everyone sees the plan.</p></li>
+          <li><b><span>3</span>Ship and see progress</b><p>Cards move to Done as you work, and the report updates by itself.</p></li>
+        </ol>
+      </div>
+      <div class="iso"><div class="plane" id="plane">
+        <div class="lane" style="transform:translateX(-240px)"><small>Backlog</small></div>
+        <div class="lane"><small>Cycle 24</small></div>
+        <div class="lane" style="transform:translateX(240px)"><small>Done</small></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- PHOTO + PRODUCT -->
+  <section class="block">
+    <div class="week">
+      <div class="week-head rv"><div><h2 class="h2">Your week, already written</h2><p class="sub">Every Friday Plotline sums up what shipped, what slipped and who needs a hand. No status meeting needed.</p></div><a class="btn btn--line" href="#">See Insights</a></div>
+      <div class="photo rv" id="photo">
+        <img src="assets/studio.webp" alt="A sunlit team studio with a laptop on an oak table">
+        <div class="report">
+          <h5>Week 49 report <small>Web team</small></h5>
+          <div class="kpis"><div><b>23</b><small>shipped</small></div><div><b>4</b><small>slipped</small></div><div><b>2.1d</b><small>cycle time</small></div></div>
+          <div class="bars"><i style="--h:.4"></i><i style="--h:.55"></i><i style="--h:.48"></i><i style="--h:.7"></i><i style="--h:.62"></i><i class="hi" style="--h:.92"></i></div>
+          <p class="ai">Onboarding shipped two days early. Mobile has 3 issues waiting for review: Jonas could use a hand.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="foot-note">Concept C preview · menu, hero and two sections · Demo project. Data is fictional.</p>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => setTimeout(() => root.classList.add('ready'), 60));
+
+  /* hero mini-board: one card glides to the next column every 2.5 s */
+  const people = { MA: '#B4532A', JO: '#5B4B8A', AK: '#2F8F5B', LI: '#D9962B' };
+  const issues = [
+    ['PLT-138', 'Empty state for Inbox', 'Design', 'MA', 0], ['PLT-140', 'Fix date picker on Safari', 'Bug', 'JO', 0], ['PLT-141', 'Keyboard shortcuts sheet', 'Web', 'AK', 0],
+    ['PLT-142', 'Ship onboarding redesign', 'Design', 'MA', 1], ['PLT-136', 'Cycle burndown chart', 'Insights', 'LI', 1],
+    ['PLT-131', 'Dark theme tokens', 'Web', 'JO', 2], ['PLT-129', 'Invite teammates by link', 'Growth', 'AK', 2]
+  ];
+  const cols = [...document.querySelectorAll('#board .col')];
+  const els = issues.map(([id, t, tag, who, c]) => {
+    const el = document.createElement('div'); el.className = 'card';
+    el.innerHTML = `<div class="id"><span>${id}</span></div><div class="t">${t}</div><div class="meta"><span class="tag">${tag}</span><span class="av" style="background:${people[who]}">${who}</span></div>`;
+    cols[c].appendChild(el); return { el, c };
+  });
+  const count = () => cols.forEach((col, i) => col.querySelector('em').textContent = els.filter(e => e.c === i).length);
+  let k = 0;
+  const step = () => {
+    const movable = els.filter(e => e.c < 2), pick = movable[k++ % movable.length]; if (!pick) return;
+    const first = pick.el.getBoundingClientRect();
+    const siblings = [...document.querySelectorAll('#board .card')].map(el => [el, el.getBoundingClientRect()]);
+    pick.c++; cols[pick.c].insertBefore(pick.el, cols[pick.c].children[1] || null); count();
+    // FLIP: every card glides from where it was to where it is now
+    siblings.forEach(([el, r]) => {
+      const n = el.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top; if (!dx && !dy) return;
+      el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: el === pick.el ? 900 : 600, easing: 'cubic-bezier(.23,1,.32,1)' });
+    });
+    pick.el.classList.add('moving'); setTimeout(() => pick.el.classList.remove('moving'), 1100);
+    // done cards quietly go back to Todo so the loop never runs out
+    if (els.filter(e => e.c === 2).length > 4) { const old = els.find(e => e.c === 2); old.c = 0; cols[0].appendChild(old.el); count(); }
+  };
+  count(); if (!reduce) setInterval(step, 2500);
+
+  /* floating objects lean toward the pointer, each at its own depth */
+  const objs = [...document.querySelectorAll('.obj')].map(el => ({ el, d: +el.dataset.depth, base: getComputedStyle(el).transform }));
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+  const loop = t => {
+    mx += (tx - mx) * .06; my += (ty - my) * .06;
+    objs.forEach(o => { const bob = reduce ? 0 : Math.sin(t / 1400 + o.d * 3) * 6; o.el.style.translate = `${(mx * 26 * o.d).toFixed(1)}px ${(my * 20 * o.d + bob).toFixed(1)}px`; });
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  /* how it works: the pile of tasks becomes a plan, then gets shipped */
+  const plane = document.getElementById('plane'), stepsEl = [...document.querySelectorAll('#steps li')], track = document.getElementById('how');
+  const T = [['PLT-151', 'Login with Google'], ['PLT-152', 'Faster board loading'], ['PLT-153', 'Export to CSV'], ['PLT-154', 'Mobile push alerts'], ['PLT-155', 'New pricing page'], ['PLT-156', 'Fix flaky tests']];
+  const tiles = T.map(([id, t]) => { const d = document.createElement('div'); d.className = 'tile'; d.innerHTML = `<div class="id">${id}</div><div class="t">${t}</div>`; plane.appendChild(d); return d; });
+  const layout = s => {
+    tiles.forEach((el, i) => {
+      let x, y, z;
+      if (s === 0) { x = (i % 2) * 18 - 9; y = -i * 4; z = i * 14; }                         // one messy pile
+      else if (s === 1) { x = i < 4 ? 0 : -240; y = i < 4 ? (i - 1.5) * 78 : (i - 4.5) * 78; z = 0; }  // four go into the cycle
+      else { x = i < 4 ? 240 : -240; y = i < 4 ? (i - 1.5) * 78 : (i - 4.5) * 78; z = 0; }     // and ship
+      el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateZ(${s === 0 ? (i - 2.5) * 6 : 0}deg)`;
+      el.classList.toggle('done', s === 2 && i < 4);
+    });
+    plane.className = 'plane' + (s ? ' s' + s : '');
+    stepsEl.forEach((li, i) => li.classList.toggle('on', i === s));
+  };
+  let cur = -1;
+  const onScroll = () => {
+    if (innerWidth <= 820) { if (cur !== 2) { cur = 2; layout(2); } return; }
+    const r = track.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    const s = p < .33 ? 0 : p < .66 ? 1 : 2; if (s !== cur) { cur = s; layout(s); }
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* reveal */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .2 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
